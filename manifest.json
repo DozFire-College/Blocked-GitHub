@@ -1,0 +1,60 @@
+{
+  "manifest_version": 3,
+  "name": "GitHub VPN Guard",
+  "version": "1.0.0",
+  "description": "Пускает на GitHub только при включённом VPN. Если VPN отключился — мгновенно обрывает соединение с GitHub.",
+  "minimum_chrome_version": "116",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "GitHub VPN Guard",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png"
+    }
+  },
+  "options_page": "options.html",
+  "permissions": [
+    "declarativeNetRequest",
+    "storage",
+    "alarms",
+    "offscreen",
+    "webRequest"
+  ],
+  "host_permissions": [
+    "*://*.github.com/*",
+    "*://*.github.io/*",
+    "*://*.githubusercontent.com/*",
+    "*://*.githubassets.com/*",
+    "*://*.githubapp.com/*",
+    "*://*.github.dev/*",
+    "*://*.ghcr.io/*",
+    "*://*.githubcopilot.com/*",
+    "*://*.github.blog/*",
+    "*://*.githubstatus.com/*",
+    "https://www.cloudflare.com/*",
+    "https://1.1.1.1/*",
+    "https://api64.ipify.org/*",
+    "https://ipwho.is/*",
+    "https://ipinfo.io/*",
+    "https://ipapi.co/*"
+  ],
+  "optional_host_permissions": [
+    "*://*/*"
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["blocked.html", "blocked.js", "ui.js", "config.js", "common.css", "icons/*.png"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>GitHub VPN Guard</title>
+  <link rel="stylesheet" href="common.css">
+  <style>
+    body { width: 340px; padding: 14px; }
+    header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+    header img { width: 20px; height: 20px; }
+    header h1 { font-size: 15px; margin: 0; }
+    section + section { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="icons/icon32.png" alt="">
+    <h1>GitHub VPN Guard</h1>
+  </header>
+
+  <section id="state">
+    <div class="status" data-status="checking"><span class="dot"></span><span class="status-text">Проверка подключения…</span></div>
+    <div class="reason"></div>
+    <dl class="facts">
+      <dt>Внешний IP</dt><dd class="mono" data-f="ip">—</dd>
+      <dt>Страна</dt><dd data-f="country">—</dd>
+      <dt>Провайдер</dt><dd data-f="asn">—</dd>
+      <dt>Проверено</dt><dd data-f="checked">—</dd>
+    </dl>
+    <div class="row">
+      <button id="check">Проверить сейчас</button>
+      <button id="options">Настройки</button>
+    </div>
+  </section>
+
+  <section>
+    <p class="note">Запомнить текущее подключение:</p>
+    <div class="row">
+      <button id="rememberHome">Это мой интернет (VPN выкл.)</button>
+      <button id="rememberVpn">Это мой VPN</button>
+    </div>
+    <div class="msg" id="msg"></div>
+  </section>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

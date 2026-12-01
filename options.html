@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GitHub VPN Guard — настройки</title>
+  <link rel="icon" href="icons/icon32.png">
+  <link rel="stylesheet" href="common.css">
+  <style>
+    body { padding: 32px 20px 60px; }
+    main { max-width: 760px; margin: 0 auto; }
+    h1 { font-size: 24px; display: flex; gap: 10px; align-items: center; }
+    h1 img { width: 32px; height: 32px; }
+    h2 { font-size: 17px; margin-top: 4px; }
+    .card { border: 1px solid var(--border); border-radius: 10px; padding: 18px; margin-top: 18px; background: var(--bg); }
+    ol { margin: 6px 0 10px; padding-left: 20px; }
+    label { font-weight: 600; display: block; margin: 12px 0 4px; }
+    textarea { min-height: 96px; resize: vertical; }
+    .validation { font-size: 12.5px; margin-top: 4px; color: var(--muted); }
+    .validation .bad { color: var(--bad); }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } }
+    .savebar { position: sticky; bottom: 0; background: var(--bg); padding: 12px 0; border-top: 1px solid var(--border); margin-top: 18px; }
+  </style>
+</head>
+<body>
+<main>
+  <h1><img src="icons/icon48.png" alt="">GitHub VPN Guard</h1>
+  <p class="note">Пускает на GitHub только при включённом VPN. Без VPN, при ошибке проверки или до завершения настройки GitHub закрыт.</p>
+
+  <div class="card" id="state">
+    <h2>Текущее подключение</h2>
+    <div class="status" data-status="checking"><span class="dot"></span><span class="status-text">Проверка подключения…</span></div>
+    <div class="reason"></div>
+    <dl class="facts">
+      <dt>Внешний IP</dt><dd class="mono" data-f="ip">—</dd>
+      <dt>Страна</dt><dd data-f="country">—</dd>
+      <dt>Провайдер</dt><dd data-f="asn">—</dd>
+      <dt>Проверено</dt><dd data-f="checked">—</dd>
+    </dl>
+    <div class="row"><button id="check">Проверить сейчас</button></div>
+  </div>
+
+  <div class="card">
+    <h2>Быстрая настройка</h2>
+    <ol>
+      <li><b>Выключите VPN</b> и нажмите «Это мой интернет». Запомнятся провайдер (ASN) и IP вашего обычного подключения.</li>
+      <li><i>Необязательно, для строгого режима:</i> <b>включите VPN</b> и нажмите «Это мой VPN». Тогда GitHub будет открываться только через этот VPN — и не откроется, например, через чужой Wi-Fi или мобильный интернет.</li>
+    </ol>
+    <div class="row">
+      <button id="rememberHome">Это мой интернет (VPN выкл.)</button>
+      <button id="rememberVpn">Это мой VPN</button>
+    </div>
+    <div class="msg" id="rememberMsg"></div>
+  </div>
+
+  <div class="card">
+    <h2>Правила определения VPN</h2>
+    <p class="note">По одной записи в строке. Форматы: провайдер <code>AS12345</code>, страна <code>RU</code>, IP <code>203.0.113.7</code> или <code>2001:db8::1</code>, подсеть IPv4 <code>203.0.113.0/24</code>. Всё после <code>#</code> — комментарий.</p>
+    <div class="grid2">
+      <div>
+        <label for="homeList">Домашнее подключение (VPN выключен)</label>
+        <textarea id="homeList" spellcheck="false" placeholder="AS12345&#10;203.0.113.7"></textarea>
+        <div class="validation" id="homeVal"></div>
+      </div>
+      <div>
+        <label for="vpnList">Мой VPN (строгий режим)</label>
+        <textarea id="vpnList" spellcheck="false" placeholder="AS24940&#10;198.51.100.10"></textarea>
+        <div class="validation" id="vpnVal"></div>
+      </div>
+    </div>
+    <p class="note" style="margin-top:10px">
+      <b>Как принимается решение.</b> Если список «Мой VPN» не пуст — GitHub открыт только при совпадении с ним.
+      Иначе — GitHub открыт, если подключение <i>не</i> совпадает ни с одной записью «Домашнего подключения».
+      Если оба списка пусты — GitHub закрыт.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>Блокируемые домены</h2>
+    <p class="note">Поддомены блокируются автоматически (<code>github.com</code> закрывает и <code>api.github.com</code>, <code>gist.github.com</code> и т.д.).</p>
+    <textarea id="domains" spellcheck="false"></textarea>
+    <div class="validation" id="domVal"></div>
+    <div class="row" style="margin-top:6px"><button id="resetDomains">Вернуть список по умолчанию</button></div>
+  </div>
+
+  <div class="card">
+    <h2>Частота проверки</h2>
+    <div class="row">
+      <label for="intervalActive" style="margin:0;font-weight:400">Когда открыт GitHub, раз в</label>
+      <input type="number" id="intervalActive" min="1" max="60"> <span>сек.</span>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <label for="intervalIdle" style="margin:0;font-weight:400">В остальное время, раз в</label>
+      <input type="number" id="intervalIdle" min="2" max="300"> <span>сек.</span>
+    </div>
+    <p class="note" style="margin-top:8px">Дополнительно проверка запускается сразу при смене сети, при сетевой ошибке на GitHub и при каждом переходе на GitHub.</p>
+  </div>
+
+  <div class="savebar row">
+    <button id="save" class="primary">Сохранить</button>
+    <span class="msg" id="saveMsg"></span>
+  </div>
+</main>
+<script type="module" src="options.js"></script>
+</body>
+</html>
